@@ -46,10 +46,15 @@ def main():
         json.loads((ROOT/'data'/f'{name}.json').read_text(encoding='utf-8-sig'))
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir()
-    for name in ('index.html','style.css','script.js','404.html','robots.txt','.nojekyll'):
+    for name in ('index.html','style.css','script.js','404.html','robots.txt'):
         shutil.copy2(ROOT/name, OUT/name)
-    for name in ('editor','images','files'):
-        shutil.copytree(ROOT/name, OUT/name, ignore=shutil.ignore_patterns('.gitkeep'))
+    (OUT/'.nojekyll').touch()
+    shutil.copytree(ROOT/'editor', OUT/'editor')
+    for name in ('images','files'):
+        if (ROOT/name).is_dir():
+            shutil.copytree(ROOT/name, OUT/name, ignore=shutil.ignore_patterns('.gitkeep'))
+        else:
+            (OUT/name).mkdir()
     (OUT/'data').mkdir(); (OUT/'posts').mkdir()
     for name in ('profile','career'):
         shutil.copy2(ROOT/'data'/f'{name}.json',OUT/'data'/f'{name}.json')
